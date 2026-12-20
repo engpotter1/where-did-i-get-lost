@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Lang, T } from '../i18n'
 import { exerciseFor, marginFor, skillOf, type Analysis } from '../engine/analyze'
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function ResultView({ analysis, answers, lang, t, onRetry, onNew, onGraded }: Props) {
+  const [copied, setCopied] = useState(false)
   const firstWrong = answers.find((a) => !a.correct)
   const weakIndex = firstWrong ? analysis.steps.findIndex((s) => s.id === firstWrong.stepId) : -1
   const weakStep = weakIndex >= 0 ? analysis.steps[weakIndex] : null
@@ -77,6 +79,16 @@ export default function ResultView({ analysis, answers, lang, t, onRetry, onNew,
             </div>
           </div>
 
+          {weakIndex + 1 < analysis.steps.length && (
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+              <span className="mono text-[9.5px] uppercase tracking-[0.2em] text-white/30">{t('result.nextSkill')}</span>
+              <span className="text-[12px] text-white/70">
+                {lang === 'ar' ? skillOf(analysis.steps[weakIndex + 1]).titleAr : skillOf(analysis.steps[weakIndex + 1]).titleEn}
+              </span>
+              <span className="text-[10.5px] text-white/30">{t('result.nextSkillHint')}</span>
+            </div>
+          )}
+
           <div className="glass-soft mt-5 rounded-2xl p-4 sm:p-5">
             <h4 className="mb-3 text-[12px] font-medium text-white/70">{t('result.map')}</h4>
             <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
@@ -110,6 +122,29 @@ export default function ResultView({ analysis, answers, lang, t, onRetry, onNew,
             </button>
             <button onClick={onNew} className="focus-ring btn-gold rounded-full px-5 py-2.5 text-[12.5px] font-semibold">
               {t('result.newProblem')}
+            </button>
+            <button
+              onClick={async () => {
+                const summary = [
+                  `Where Did I Get Lost? — ${analysis.title}`,
+                  `${t('result.weakness')}: ${lang === 'ar' ? skill.titleAr : skill.titleEn}`,
+                  `${t('result.step')}: ${weakStep.text}`,
+                  '',
+                  ...margin.lesson.map((l) => `- ${l}`),
+                  '',
+                  `${t('exercise.answer')}: ${exercise.a}`,
+                ].join('\n')
+                try {
+                  await navigator.clipboard.writeText(summary)
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 2200)
+                } catch {
+                  setCopied(false)
+                }
+              }}
+              className="focus-ring btn-ghost rounded-full px-4 py-2.5 text-[12px]"
+            >
+              {copied ? t('result.copied') : t('result.copy')}
             </button>
             <span className="text-[10.5px] text-white/25">{t('result.saved')}</span>
           </div>

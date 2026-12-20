@@ -14,7 +14,10 @@ import AnalyzeView from './components/AnalyzeView'
 import QuizView, { type AnswerRecord } from './components/QuizView'
 import ResultView from './components/ResultView'
 import SettingsModal from './components/SettingsModal'
+import SkillMap from './components/SkillMap'
 import { analysisFromCurated, analysisFromText, findProblemById, skillOf, type Analysis } from './engine/analyze'
+import { PROBLEMS } from './data/problems'
+import { SKILLS } from './data/skills'
 import type { CuratedProblem } from './data/problems'
 import { analyzeWithAI, type AiConfig } from './engine/ai'
 import {
@@ -180,7 +183,14 @@ export default function App() {
         onHow={() => scrollTo('how')}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-10 pt-6 sm:px-8">
+      <a
+        href="#main"
+        className="sr-only rounded-full bg-[#e8b566] px-4 py-2 text-[12px] font-semibold text-black focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50"
+      >
+        {t('misc.skipToContent')}
+      </a>
+
+      <main id="main" className="mx-auto w-full max-w-6xl px-5 pb-10 pt-6 sm:px-8">
         <AnimatePresence mode="wait">
           {view === 'home' && (
             <motion.div
@@ -263,8 +273,8 @@ export default function App() {
                     className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/[0.06] pt-5"
                   >
                     {[
-                      { n: '5', ar: 'مسائل محلولة جاهزة', en: 'solved problems' },
-                      { n: '25', ar: 'مهارة في بنك التشخيص', en: 'skills in the bank' },
+                      { n: String(PROBLEMS.length), ar: 'مسائل محلولة جاهزة', en: 'solved problems' },
+                      { n: String(SKILLS.length), ar: 'مهارة في بنك التشخيص', en: 'skills in the bank' },
                       { n: '0', ar: 'مفتاح API مطلوب', en: 'API keys needed' },
                     ].map((item) => (
                       <div key={item.n} className="flex items-baseline gap-2">
@@ -295,6 +305,8 @@ export default function App() {
                 <HowItWorks t={t} />
 
                 <Transparency t={t} />
+
+                <SkillMap lang={lang} t={t} />
 
                 {history.length > 0 && (
                   <section>

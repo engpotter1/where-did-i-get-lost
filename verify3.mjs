@@ -1,0 +1,36 @@
+import { chromium } from 'playwright-core'
+const BASE = process.env.BASE || 'http://localhost:4173'
+const OUT = process.env.OUT || '/downloads/verify3'
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+for (const [w,h,tag] of [[1440,960,'d'],[390,844,'m']]) {
+  const ctx = await b.newContext({ viewport:{width:w,height:h}, deviceScaleFactor: 1, locale:'ar-EG' })
+  const p = await ctx.newPage()
+  const errs = []
+  p.on('console', m => { if (m.type()==='error') errs.push(m.text()) })
+  p.on('pageerror', e => errs.push('PAGEERROR '+e.message))
+  await p.goto(BASE, { waitUntil:'networkidle' })
+  await p.waitForTimeout(500)
+  await p.getByRole('button', { name: /تخطي/ }).click()
+  await p.waitForTimeout(700)
+  const cards = await p.getByText(/افتح المسألة/).count()
+  const stats = await p.evaluate(() => document.body.innerText.match(/مسائل محلولة جاهزة|مهارة في بنك التشخيص/g)?.length)
+  await p.screenshot({ path: `${OUT}/${tag}-home.png`, fullPage: true })
+  // pick the limits problem (new content)
+  await p.getByText('نهايات: صفر على صفر').first().click()
+  await p.waitForTimeout(700)
+  await p.screenshot({ path: `${OUT}/${tag}-analyze.png`, fullPage: true })
+  await p.getByRole('button', { name: /يلا نسأل/ }).click()
+  await p.waitForTimeout(600)
+  await p.getByRole('button', { name: /مش عارف/ }).click()
+  await p.waitForTimeout(900)
+  const distractor = await p.evaluate(() => /مهارة تانية/.test(document.body.innerText))
+  await p.screenshot({ path: `${OUT}/${tag}-note.png`, fullPage: true })
+  await p.getByRole('button', { name: /خلاص، وقف هنا/ }).click()
+  await p.waitForTimeout(900)
+  const copyBtn = await p.getByRole('button', { name: /انسخ الملخص/ }).count()
+  await p.screenshot({ path: `${OUT}/${tag}-result.png`, fullPage: true })
+  const sw = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth])
+  console.log(tag, { cards, stats, distractor, copyBtn, sw, errs: errs.slice(0,3) })
+  await ctx.close()
+}
+await b.close()

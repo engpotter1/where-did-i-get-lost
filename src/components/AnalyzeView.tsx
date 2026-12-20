@@ -81,14 +81,12 @@ export default function AnalyzeView({ analysis, lang, t, onStart, onBack }: Prop
                   {step.text}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] text-white/45">
-                    {DOMAIN_LABEL[skill.domain][lang]} · {lang === 'ar' ? skill.titleAr : skill.titleEn}
+                  <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] text-white/35">
+                    {DOMAIN_LABEL[skill.domain][lang]}
                   </span>
-                  {unsure && (
-                    <span className="rounded-full border border-[#f97362]/25 px-2 py-0.5 text-[9.5px] text-[#f97362]/80">
-                      {t('analyze.lowConf')} ؟
-                    </span>
-                  )}
+                  <span className="rounded-full border border-[#e8b566]/25 bg-[#e8b566]/[0.06] px-2 py-0.5 text-[9.5px] text-[#e8b566]/80">
+                    {t('analyze.hiddenSkill')}
+                  </span>
                 </div>
               </div>
             </motion.div>

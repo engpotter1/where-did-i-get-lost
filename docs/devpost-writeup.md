@@ -14,7 +14,7 @@ Grades measure the output. Nothing measures the step.
 
 ## What it does
 
-1. **Paste a solved problem** (or upload a `.txt` / `.md` file, or open one of five ready problems: calculus, integration, physics, chemistry, Python).
+1. **Paste a solved problem** (or upload a `.txt` / `.md` file, or open one of eight ready problems: calculus, limits, integration, physics, chemistry, Python).
 2. **The engine splits it into solution steps** and tags each step with the skill it exercises.
 3. **One short question per step:** "What does this step do?" Multiple choice. Never "compute this."
 4. **The first step you can't explain is your gap.** A handwritten-style margin note appears next to that line and explains *that one step* — in Egyptian Arabic (or English), with three short rules and the classic mistake.
@@ -31,8 +31,8 @@ Grades measure the output. Nothing measures the step.
 
 - **Stack:** React + Vite + TypeScript + Tailwind CSS + framer-motion. No backend, no database, no accounts.
 - **Local analysis engine (the core):** a segmentation cascade (numbered markers → line-per-step → sentence boundaries) → skill classification with regex + keyword rules in Arabic and English → deterministic question generation. Distractors are drawn from the same subject domain and phrased as actions, so options are plausible but distinguishable. A seeded PRNG means the same problem always asks the same questions.
-- **A hand-written skill bank:** 25 skills, each with a name, a "what this step does" action, why it matters, three rules, the common mistake, and an exercise — in both Arabic and English. This is what makes the feedback specific.
-- **Curated content:** five real textbook-style problems with worked solutions written step by step, and every step's skill tagged explicitly (not inferred), plus margin notes where a real teacher would put one.
+- **A hand-written skill bank:** 30 skills, each with a name, a "what this step does" action, why it matters, three rules, the common mistake, and an exercise — in both Arabic and English. This is what makes the feedback specific.
+- **Curated content:** eight real textbook-style problems with worked solutions written step by step, and every step's skill tagged explicitly (not inferred), plus margin notes where a real teacher would put one.
 - **Optional AI:** the user can add their own Gemini or OpenAI-compatible key in Settings. A strict-JSON prompt returns steps and skills; if the call fails for any reason the app falls back to the local engine and says so in the UI.
 - **Privacy by default:** everything (problems, results, history, key) lives in `localStorage` on the student's device, and one button wipes it.
 
@@ -40,7 +40,7 @@ Grades measure the output. Nothing measures the step.
 
 - The local engine is **rules, not a model**. On messy pasted text it can mis-tag a step. The UI marks low-confidence tags with a "?" and warns instead of pretending.
 - Margin notes are **skill-level templates** (plus hand-written notes on the curated problems). They are not per-step generated text unless the student adds an AI key.
-- Five curated problems is a demo, not a curriculum. Splitting arbitrary textbook pages is the next hard problem.
+- Eight curated problems is a demo, not a curriculum. Splitting arbitrary textbook pages is the next hard problem.
 
 ## Challenges
 
@@ -65,7 +65,7 @@ Grades measure the output. Nothing measures the step.
 
 We want this to be exact, because the hackathon asks for it.
 
-**What AI did:** the application code, the bilingual interface copy, the first draft of the 25-skill bank, and the demo video script were produced with an AI coding assistant (Claude Code). The assistant also wrote the curated worked solutions and the regex rules used by the local engine.
+**What AI did:** the application code, the bilingual interface copy, the first draft of the 30-skill bank, and the demo video script were produced with an AI coding assistant (Claude Code). The assistant also wrote the curated worked solutions and the regex rules used by the local engine.
 
 **What we did as humans:** [Hamza] set the product idea and its constraints — diagnosis over grading, no API cost, Egyptian Arabic as the primary language, no server — directed the visual design and the intro, decided what counts as a "skill", reviewed and corrected the explanations and the worked solutions, tested the app on a phone and a laptop, and recorded the demo.
 

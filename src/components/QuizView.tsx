@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Lang, T } from '../i18n'
 import { buildQuestions, exerciseFor, marginFor, skillOf, type Analysis } from '../engine/analyze'
+import { SKILL_BY_ID } from '../data/skills'
 import MarginNote from './MarginNote'
 import ExerciseCard from './ExerciseCard'
 
@@ -55,6 +56,26 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
   function stop() {
     onFinish(answers)
   }
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (!answered) {
+        const n = Number(e.key)
+        if (n >= 1 && n <= question.options.length) {
+          e.preventDefault()
+          choose(question.options[n - 1].id)
+        } else if (e.key === '0' || e.key.toLowerCase() === 'i') {
+          e.preventDefault()
+          choose(null)
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        advance()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const progress = ((index + (answered ? 1 : 0)) / questions.length) * 100
   const margin = marginFor(step, lang)
@@ -118,7 +139,7 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
                 {t('misc.step')} {String(index + 1).padStart(2, '0')}
               </span>
               <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] text-white/40">
-                {lang === 'ar' ? skill.titleAr : skill.titleEn}
+                {answered ? (lang === 'ar' ? skill.titleAr : skill.titleEn) : t('quiz.skillHidden')}
               </span>
             </div>
 
@@ -156,6 +177,7 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
                     ].join(' ')}
                   >
                     <span
+                      aria-hidden
                       className={[
                         'mono mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded text-[9.5px]',
                         revealCorrect
@@ -173,6 +195,9 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
               })}
 
               {!answered && (
+                <p className="mt-2 text-[10px] text-white/25">{t('quiz.keys')}</p>
+              )}
+              {!answered && (
                 <button
                   onClick={() => choose(null)}
                   className="focus-ring mt-1 w-full rounded-xl border border-dashed border-white/12 px-3.5 py-2.5 text-[11.5px] text-white/40 transition hover:border-white/25 hover:text-white/70"
@@ -189,10 +214,20 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-5 flex flex-col gap-3"
                 >
-                  <p className={`text-[12.5px] ${pickedCorrect ? 'text-[#6ee7b7]' : 'text-[#ffb4a8]'}`}>
+                  <p aria-live="polite" className={`text-[12.5px] ${pickedCorrect ? 'text-[#6ee7b7]' : 'text-[#ffb4a8]'}`}>
                     {pickedCorrect ? t('quiz.correct') : t('quiz.wrong')}{' '}
                     <span className="text-white/70">{lang === 'ar' ? skill.actionAr : skill.actionEn}</span>
                   </p>
+                  {!pickedCorrect && picked && SKILL_BY_ID[picked] && (
+                    <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11.5px] leading-relaxed text-white/45">
+                      {t('quiz.distractor')}{' '}
+                      <span className="text-white/70">
+                        {lang === 'ar' ? SKILL_BY_ID[picked].titleAr : SKILL_BY_ID[picked].titleEn}
+                      </span>
+                      {' — '}
+                      {t('quiz.distractorTail')}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <button onClick={advance} className="focus-ring btn-gold rounded-full px-5 py-2.5 text-[12.5px] font-semibold">
                       {index + 1 >= questions.length ? t('quiz.finish') : t('quiz.next')}

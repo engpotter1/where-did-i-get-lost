@@ -50,6 +50,9 @@ export default function SettingsModal({ open, lang, t, cfg, onClose, onSave, onW
             exit={{ y: 20, opacity: 0, scale: 0.99 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('settings.title')}
             className="glass max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[22px] p-5 sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import type { Lang, T } from '../i18n'
 import { PROBLEMS } from '../data/problems'
+import { segmentSteps } from '../engine/analyze'
 import type { CuratedProblem } from '../data/problems'
 
 interface Props {
@@ -90,6 +91,11 @@ export default function PasteCard({ lang, t, value, onChange, onAnalyze, onSampl
           />
           <div className="pointer-events-none absolute bottom-3 end-3 flex items-center gap-2 text-[10px] text-white/30">
             {fileName && <span className="truncate max-w-[140px] text-[#e8b566]/80">{fileName}</span>}
+            {value.trim().length > 24 && (
+              <span className="text-[#e8b566]/70">
+                ≈ {segmentSteps(value).steps.length} {t('paste.stepsEstimate')}
+              </span>
+            )}
             <span>{value.length}</span>
           </div>
         </div>

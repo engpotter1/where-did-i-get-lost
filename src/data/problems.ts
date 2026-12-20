@@ -226,6 +226,115 @@ export const PROBLEMS: CuratedProblem[] = [
       },
     ],
   },
+  {
+    id: 'math-limit',
+    subject: 'math',
+    titleAr: 'نهايات: صفر على صفر',
+    titleEn: 'Limits: the 0/0 case',
+    statementAr: 'احسب: lim(x→3) (x² − 9) / (x − 3)',
+    statementEn: 'Evaluate lim(x→3) (x² − 9) / (x − 3)',
+    sourceAr: 'Math 1 — باب النهايات',
+    sourceEn: 'Math 1 — limits chapter',
+    steps: [
+      {
+        ar: 'نعوّض تعويضًا مباشرًا: (9 − 9)/(3 − 3) = 0/0',
+        en: 'Substitute directly: (9 − 9)/(3 − 3) = 0/0',
+        skill: 'limit-eval',
+        noteAr: 'صفر على صفر مش إجابة، دي علامة استفهام. معناها إن فيه عامل مشترك مخبّي الشكل الحقيقي — مش إن النهاية مش موجودة.',
+        noteEn: '0/0 is not an answer, it is a question mark. A common factor is hiding the real shape; the limit itself may well exist.',
+      },
+      {
+        ar: 'نحلل البسط كفرق مربعين: x² − 9 = (x − 3)(x + 3)',
+        en: 'Factor the numerator as a difference of squares: x² − 9 = (x − 3)(x + 3)',
+        skill: 'factor-cancel',
+      },
+      {
+        ar: 'نختصر العامل المشترك (x − 3) من البسط والمقام',
+        en: 'Cancel the common factor (x − 3) from numerator and denominator',
+        skill: 'factor-cancel',
+        noteAr: 'الاختصار مسموح هنا لأن x بتقرب من 3 من غير ما تساويها، يعني (x − 3) مش صفر بالظبط.',
+        noteEn: 'Cancelling is legal here because x approaches 3 without equalling it, so (x − 3) is never exactly zero.',
+      },
+      {
+        ar: 'نعوّض تاني في الشكل المختصر: x + 3 = 6',
+        en: 'Substitute again into the simplified form: x + 3 = 6',
+        skill: 'substitute',
+      },
+      {
+        ar: 'النتيجة: النهاية = 6',
+        en: 'Result: the limit is 6',
+        skill: 'finalize',
+      },
+    ],
+  },
+  {
+    id: 'physics-ohm',
+    subject: 'physics',
+    titleAr: 'فيزياء: دايرة على التوالي',
+    titleEn: 'Physics: a series circuit',
+    statementAr: 'بطارية جهدها 12 V موصولة على مقاومتين 4 Ω و 8 Ω على التوالي. أوجد التيار في الدايرة.',
+    statementEn: 'A 12 V battery is connected across 4 Ω and 8 Ω resistors in series. Find the current.',
+    sourceAr: 'Physics — الكهربية',
+    sourceEn: 'Physics — electricity',
+    steps: [
+      {
+        ar: 'المعطيات: V = 12 V، R₁ = 4 Ω، R₂ = 8 Ω، والمطلوب: I',
+        en: 'Givens: V = 12 V, R₁ = 4 Ω, R₂ = 8 Ω. Target: I',
+        skill: 'read-given',
+      },
+      {
+        ar: 'المقاومتان على التوالي، فالمقاومة المكافئة R = 4 + 8 = 12 Ω',
+        en: 'The resistors are in series, so the equivalent resistance is R = 4 + 8 = 12 Ω',
+        skill: 'ohm-series',
+        noteAr: 'التوالي معناه إن التيار بيمر في الاتنين بالتبادل، فالمقاومات بتتجمع. لو كانوا توازي كان المقاومة المكافئة أصغر من أصغر مقاومة.',
+        noteEn: 'Series means the same current passes through both, so resistances add. In parallel the equivalent resistance would be smaller than the smallest one.',
+      },
+      {
+        ar: 'نطبّق قانون أوم: I = V / R = 12 / 12',
+        en: "Apply Ohm's law: I = V / R = 12 / 12",
+        skill: 'formula',
+      },
+      {
+        ar: 'النتيجة: I = 1 A، ونفس التيار يمر في المقاومتين',
+        en: 'Result: I = 1 A, and the same current flows through both resistors',
+        skill: 'finalize',
+      },
+    ],
+  },
+  {
+    id: 'chem-ph',
+    subject: 'chem',
+    titleAr: 'كيمياء: الأس الهيدروجيني',
+    titleEn: 'Chemistry: pH of a strong acid',
+    statementAr: 'أوجد pH لمحلول HCl تركيزه 0.01 M.',
+    statementEn: 'Find the pH of a 0.01 M HCl solution.',
+    sourceAr: 'Chemistry — الاتزان الأيوني',
+    sourceEn: 'Chemistry — ionic equilibrium',
+    steps: [
+      {
+        ar: 'HCl حمض قوي بيتفكك كامل، فتركيز H⁺ يساوي تركيز الحمض: [H⁺] = 0.01 M',
+        en: 'HCl is a strong acid that dissociates fully, so [H⁺] equals the acid concentration: 0.01 M',
+        skill: 'ph-log',
+        noteAr: 'لو الحمض ضعيف كانت دي هتبقى غلطة: لازم تحسب نسبة التفكك. "قوي" هي الكلمة اللي بتخلي الخطوة دي صح.',
+        noteEn: 'For a weak acid this step would be wrong: you would need the degree of dissociation. "Strong" is the word that makes it valid.',
+      },
+      {
+        ar: 'نطبّق القانون: pH = −log[H⁺] = −log(0.01)',
+        en: 'Apply the definition: pH = −log[H⁺] = −log(0.01)',
+        skill: 'formula',
+      },
+      {
+        ar: 'نحسب اللوغاريتم: 0.01 = 10⁻²، إذن −log(10⁻²) = 2',
+        en: 'Evaluate the log: 0.01 = 10⁻², so −log(10⁻²) = 2',
+        skill: 'ph-log',
+      },
+      {
+        ar: 'النتيجة: pH = 2، والمحلول حمضي لأن 2 < 7',
+        en: 'Result: pH = 2, acidic because 2 < 7',
+        skill: 'finalize',
+      },
+    ],
+  },
 ]
 
 export const SUBJECT_LABEL: Record<Subject, { ar: string; en: string }> = {
