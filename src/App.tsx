@@ -58,8 +58,8 @@ export default function App() {
   useEffect(() => {
     const saved = loadLang()
     if (saved) setLang(saved)
-    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1'
-    setIntroOpen(forceIntro || !hasSeenIntro())
+    // The intro plays on every page load; skipping is the visitor's choice only.
+    setIntroOpen(true)
   }, [])
 
   useEffect(() => {

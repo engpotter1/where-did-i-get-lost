@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { Lang, T } from '../i18n'
 
@@ -19,15 +19,16 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 export default function Intro({ open, lang, t, onDone }: Props) {
   const reduced = useReducedMotion()
-  const timer = useRef<number | null>(null)
 
+  // No auto-dismiss: the intro stays until the visitor skips or enters.
   useEffect(() => {
     if (!open) return
-    timer.current = window.setTimeout(onDone, reduced ? 2000 : 9200)
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') onDone()
     }
-  }, [open, onDone, reduced])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onDone])
 
   return (
     <AnimatePresence>
