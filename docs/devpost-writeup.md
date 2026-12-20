@@ -31,7 +31,7 @@ Grades measure the output. Nothing measures the step.
 
 - **Stack:** React + Vite + TypeScript + Tailwind CSS + framer-motion. No backend, no database, no accounts.
 - **Local analysis engine (the core):** a segmentation cascade (numbered markers → line-per-step → sentence boundaries) → skill classification with regex + keyword rules in Arabic and English → deterministic question generation. Distractors are drawn from the same subject domain and phrased as actions, so options are plausible but distinguishable. A seeded PRNG means the same problem always asks the same questions.
-- **A hand-written skill bank:** 30 skills, each with a name, a "what this step does" action, why it matters, three rules, the common mistake, and an exercise — in both Arabic and English. This is what makes the feedback specific.
+- **A hand-written skill bank:** 32 skills, each with a name, a "what this step does" action, why it matters, three rules, the common mistake, and an exercise — in both Arabic and English. This is what makes the feedback specific.
 - **Curated content:** eight real textbook-style problems with worked solutions written step by step, and every step's skill tagged explicitly (not inferred), plus margin notes where a real teacher would put one.
 - **Optional AI:** the user can add their own Gemini or OpenAI-compatible key in Settings. A strict-JSON prompt returns steps and skills; if the call fails for any reason the app falls back to the local engine and says so in the UI.
 - **Privacy by default:** everything (problems, results, history, key) lives in `localStorage` on the student's device, and one button wipes it.
