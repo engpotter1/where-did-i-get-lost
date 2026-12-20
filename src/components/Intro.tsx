@@ -38,6 +38,7 @@ export default function Intro({ open, lang, t, onDone }: Props) {
           exit={{ opacity: 0, filter: 'blur(12px)', scale: 1.04 }}
           transition={{ duration: 0.85, ease: EASE }}
           onClick={onDone}
+          data-intro="1"
           className="fixed inset-0 z-[70] flex cursor-pointer items-center justify-center overflow-hidden bg-[#05060a] px-5"
         >
           <motion.div
