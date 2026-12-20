@@ -190,7 +190,12 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.4 }}
             >
-              <section className="grid items-center gap-14 pb-20 pt-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10 lg:pt-16">
+              <section className="relative grid items-center gap-14 pb-20 pt-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10 lg:pt-16">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -top-24 end-[-8%] h-[520px] w-[520px] rounded-full opacity-70 blur-[90px]"
+                  style={{ background: 'radial-gradient(circle, rgba(232,181,102,0.14), transparent 68%)' }}
+                />
                 <div className="min-w-0">
                   <motion.span
                     initial={{ opacity: 0, y: 10 }}
@@ -199,6 +204,7 @@ export default function App() {
                     className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#e8b566]/25 bg-[#e8b566]/[0.06] px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-[#e8b566]/90 sm:text-[10px] sm:tracking-[0.18em]"
                   >
                     <span className="h-1 w-1 shrink-0 rounded-full bg-[#e8b566]" />
+                    <span className="h-px w-5 bg-[#e8b566]/40" />
                     <span className="truncate">ConstructEd 2026</span>
                     <span className="hidden sm:inline">· Understand &amp; Diagnose</span>
                   </motion.span>
@@ -249,6 +255,24 @@ export default function App() {
                       {t('hero.cta2')}
                     </button>
                   </motion.div>
+
+                  <motion.dl
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.7 }}
+                    className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/[0.06] pt-5"
+                  >
+                    {[
+                      { n: '5', ar: 'مسائل محلولة جاهزة', en: 'solved problems' },
+                      { n: '25', ar: 'مهارة في بنك التشخيص', en: 'skills in the bank' },
+                      { n: '0', ar: 'مفتاح API مطلوب', en: 'API keys needed' },
+                    ].map((item) => (
+                      <div key={item.n} className="flex items-baseline gap-2">
+                        <dt className="mono text-[19px] text-[#e8b566]">{item.n}</dt>
+                        <dd className="text-[10.5px] leading-tight text-white/35">{lang === 'ar' ? item.ar : item.en}</dd>
+                      </div>
+                    ))}
+                  </motion.dl>
                 </div>
 
                 <HeroVisual lang={lang} t={t} />

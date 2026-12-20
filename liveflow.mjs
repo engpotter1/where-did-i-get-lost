@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core'
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+const ctx = await b.newContext({ viewport:{width:390,height:844}, deviceScaleFactor: 2, locale:'ar-EG' })
+const p = await ctx.newPage()
+const errs = []
+p.on('console', m => { if (m.type()==='error') errs.push(m.text()) })
+p.on('pageerror', e => errs.push('PAGEERROR '+e.message))
+await p.goto('https://where-did-i-get-lost.vercel.app/', { waitUntil:'networkidle' })
+await p.waitForTimeout(1500)
+const i1 = await p.evaluate(() => !!document.querySelector('[data-intro]'))
+await p.getByRole('button', { name: /تخطي/ }).click()
+await p.waitForTimeout(1200)
+const i2 = await p.evaluate(() => !!document.querySelector('[data-intro]'))
+await p.reload({ waitUntil:'networkidle' })
+await p.waitForTimeout(1500)
+const i3 = await p.evaluate(() => !!document.querySelector('[data-intro]'))
+console.log('intro first load:', i1, '| after skip:', i2, '| after reload:', i3, '| errors:', JSON.stringify(errs.slice(0,3)))
+await b.close()

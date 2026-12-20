@@ -16,7 +16,7 @@ export default function Transparency({ t }: { t: T }) {
               </svg>
             </span>
             <div>
-              <span className="mono text-[9.5px] uppercase tracking-[0.22em] text-white/30">03 — disclosure</span>
+              <span className="section-label text-white/35">03 — disclosure</span>
               <h2 className="font-display text-xl text-white">{t('honesty.title')}</h2>
             </div>
           </div>

@@ -111,7 +111,8 @@ export default function QuizView({ analysis, lang, t, onFinish, onBack }: Props)
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div>
-          <div className="glass rounded-[22px] p-5 sm:p-6">
+          <div className="glass relative overflow-hidden rounded-[22px] p-5 sm:p-6">
+            <span aria-hidden className="absolute inset-y-0 start-0 w-[2px] bg-gradient-to-b from-[#e8b566]/70 via-[#e8b566]/20 to-transparent" />
             <div className="mb-4 flex items-center justify-between">
               <span className="mono text-[9.5px] uppercase tracking-[0.2em] text-white/35">
                 {t('misc.step')} {String(index + 1).padStart(2, '0')}

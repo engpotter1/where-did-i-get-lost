@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { PROBLEMS, SUBJECT_LABEL, type CuratedProblem } from '../data/problems'
 import type { Lang, T } from '../i18n'
 import Reveal from './Reveal'
+import SectionHeading from './SectionHeading'
 
 export default function SampleGrid({
   lang,
@@ -14,15 +15,7 @@ export default function SampleGrid({
 }) {
   return (
     <section id="samples" className="scroll-mt-24">
-      <Reveal>
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <span className="mono text-[9.5px] uppercase tracking-[0.22em] text-[#e8b566]/70">01 — library</span>
-            <h2 className="font-display mt-2 text-2xl text-white sm:text-[28px]">{t('samples.title')}</h2>
-            <p className="mt-1.5 max-w-xl text-[12.5px] text-white/45">{t('samples.sub')}</p>
-          </div>
-        </div>
-      </Reveal>
+      <SectionHeading index="01" label="library" title={t('samples.title')} sub={t('samples.sub')} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {PROBLEMS.map((p, i) => (
@@ -31,8 +24,12 @@ export default function SampleGrid({
               onClick={() => onOpen(p)}
               whileHover={{ y: -4 }}
               transition={{ duration: 0.25 }}
-              className="focus-ring glass-soft group relative h-full w-full overflow-hidden rounded-2xl p-4 text-start transition hover:border-white/15"
+              className="focus-ring glass-soft group relative h-full w-full overflow-hidden rounded-2xl p-4 pt-5 text-start transition hover:border-white/15"
             >
+              <span
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,rgba(232,181,102,0.55),rgba(232,181,102,0.12))] transition group-hover:bg-[linear-gradient(90deg,rgba(232,181,102,0.95),rgba(232,181,102,0.25))]"
+              />
               <div className="mb-3 flex items-center justify-between">
                 <span className="mono rounded-full border border-white/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.16em] text-white/45">
                   {SUBJECT_LABEL[p.subject][lang]}

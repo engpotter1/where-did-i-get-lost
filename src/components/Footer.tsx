@@ -2,7 +2,7 @@ import type { T } from '../i18n'
 
 export default function Footer({ t, repoUrl, onReplayIntro }: { t: T; repoUrl?: string; onReplayIntro?: () => void }) {
   return (
-    <footer className="mt-20 border-t border-white/[0.06] py-10">
+    <footer className="mt-24 border-t border-white/[0.06] py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 sm:px-8">
         <div className="flex flex-col gap-1">
           <p className="text-[12px] text-white/55">{t('footer.team')}</p>
