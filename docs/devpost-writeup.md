@@ -79,5 +79,5 @@ We want this to be exact, because the hackathon asks for it.
 
 - Prototype: https://where-did-i-get-lost.vercel.app/
 - Mirror (same build): https://engpotter1.github.io/where-did-i-get-lost/
-- Demo video (2–3 min): _link to be added_
+- Demo video (1 min 48 s, no audio — captioned walkthrough of the real app): https://engpotter1.github.io/where-did-i-get-lost/demo.mp4
 - Source code: https://github.com/engpotter1/where-did-i-get-lost
