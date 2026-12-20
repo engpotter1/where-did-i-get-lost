@@ -73,7 +73,7 @@ const SUBJECT_HINTS: { subject: Subject; weight: number; re: RegExp }[] = [
   { subject: 'code', weight: 3, re: /\b(def |return|for |while |print\(|import )/i },
   { subject: 'code', weight: 2, re: /(\[\]|range\(|len\(|\.append\()/ },
   { subject: 'chem', weight: 3, re: /(mol|molar|مول|ستوكيومتري|CO₂|H₂O|CH₄|→)/i },
-  { subject: 'physics', weight: 2, re: /(m\/s|kg\b|\bN\b|جول|نيوتن|عجلة|سرعة|كتلة|قوة|مسافة)/i },
+  { subject: 'physics', weight: 2, re: /(m\/s²|m\/s\b|kg\b|Ω|جول|نيوتن|عجلة|تسارع|سرعة|كتلة|قوة|مسافة|فولت)/i },
   { subject: 'math', weight: 2, re: /(∫|dy\/dx|d\/dx|مشتقة|تكامل|اشتق|x²|x\^|sin|cos|tan|معادلة)/i },
 ]
 
@@ -106,7 +106,9 @@ function cleanStep(raw: string): string {
     .trim()
 }
 
-export function segmentSteps(raw: string): { statement?: string; steps: string[] } {
+export function segmentSteps(raw: string, subject?: Subject | 'general'): { statement?: string; steps: string[] } {
+  const subj = subject ?? detectSubject(raw)
+  const isCode = subj === 'code'
   const text = raw.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/\u200b/g, '')
   const lines = text
     .split('\n')
@@ -149,6 +151,12 @@ export function segmentSteps(raw: string): { statement?: string; steps: string[]
         steps.push(line)
       }
     }
+  } else if (isCode) {
+    // code: one line is one step; only braces and blank lines fold away
+    steps = body.filter((l) => !/^[{}()\[\];]+$/.test(l))
+  } else if (body.length === 2 && body[0].length >= 18 && body[1].length >= 18) {
+    // a two-line solution is still two steps
+    steps = body
   } else if (body.length >= 3) {
     // line-per-step solution
     for (const line of body) {
@@ -170,14 +178,16 @@ export function segmentSteps(raw: string): { statement?: string; steps: string[]
       .filter(Boolean)
   }
 
-  steps = steps
-    .map(cleanStep)
-    .filter((s) => s.replace(/[^\p{L}\p{N}]/gu, '').length >= 3)
+  if (!isCode) {
+    steps = steps
+      .map(cleanStep)
+      .filter((s) => s.replace(/[^\p{L}\p{N}]/gu, '').length >= 3)
+  }
 
-  // fold tiny fragments into the previous step
+  // fold tiny fragments into the previous step (code lines are short on purpose)
   const merged: string[] = []
   for (const s of steps) {
-    if (merged.length > 0 && s.length < 14) {
+    if (merged.length > 0 && !isCode && s.length < 14) {
       merged[merged.length - 1] = `${merged[merged.length - 1]} ${s}`
     } else {
       merged.push(s)
@@ -190,6 +200,8 @@ export function segmentSteps(raw: string): { statement?: string; steps: string[]
 /* ------------------------------------------------------------------ */
 /* skill classification                                                */
 /* ------------------------------------------------------------------ */
+
+const GENERIC_SKILLS = new Set(['read-given', 'calculation', 'finalize', 'simplify'])
 
 export function classify(text: string): { skillId: string; confidence: number } {
   const scores = new Map<string, number>()
@@ -207,9 +219,14 @@ export function classify(text: string): { skillId: string; confidence: number } 
   }
   if (scores.size === 0) return { skillId: FALLBACK_SKILL.id, confidence: 0 }
 
-  const ordered = [...scores.entries()].sort((a, b) => b[1] - a[1])
+  const ordered = [...scores.entries()].sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1]
+    // a tie goes to the specific skill, not the generic catch-all
+    return Number(GENERIC_SKILLS.has(a[0])) - Number(GENERIC_SKILLS.has(b[0]))
+  })
   const [id, score] = ordered[0]
-  return { skillId: id, confidence: Math.min(1, score / 3) }
+  // one clear match is a real signal, not a guess
+  return { skillId: id, confidence: score >= 2 ? 1 : 0.5 }
 }
 
 /* ------------------------------------------------------------------ */
@@ -236,7 +253,8 @@ export function analysisFromCurated(p: CuratedProblem, lang: Lang): Analysis {
 }
 
 export function analysisFromText(raw: string, lang: Lang): Analysis {
-  const { statement, steps } = segmentSteps(raw)
+  const subject = detectSubject(raw)
+  const { statement, steps } = segmentSteps(raw, subject)
   const warnings: string[] = []
   if (steps.length < 2) warnings.push('analyze.warn1')
 
@@ -251,7 +269,7 @@ export function analysisFromText(raw: string, lang: Lang): Analysis {
   return {
     title: statement ? statement.slice(0, 90) : lang === 'ar' ? 'مسألتك' : 'Your problem',
     statement,
-    subject: detectSubject(raw),
+    subject,
     steps: tagged,
     engine: 'local',
     warnings: unique,
