@@ -58,7 +58,8 @@ export default function App() {
   useEffect(() => {
     const saved = loadLang()
     if (saved) setLang(saved)
-    setIntroOpen(!hasSeenIntro())
+    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1'
+    setIntroOpen(forceIntro || !hasSeenIntro())
   }, [])
 
   useEffect(() => {
@@ -305,7 +306,7 @@ export default function App() {
                 )}
               </div>
 
-              <Footer t={t} repoUrl={REPO_URL} />
+              <Footer t={t} repoUrl={REPO_URL} onReplayIntro={() => setIntroOpen(true)} />
             </motion.div>
           )}
 

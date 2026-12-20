@@ -175,6 +175,7 @@ export const S: Record<string, Bi> = {
     en: 'Built with the help of AI coding tools (Claude Code) — full disclosure is in the write-up.',
   },
   'footer.source': { ar: 'الكود على GitHub', en: 'Source on GitHub' },
+  'footer.replayIntro': { ar: 'شوف الانترو', en: 'Watch the intro' },
 
   'misc.step': { ar: 'خطوة', en: 'Step' },
   'misc.back': { ar: 'رجوع', en: 'Back' },
