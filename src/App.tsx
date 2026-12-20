@@ -189,7 +189,7 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.4 }}
             >
-              <section className="grid items-center gap-12 pb-16 pt-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pt-14">
+              <section className="grid items-center gap-14 pb-20 pt-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10 lg:pt-16">
                 <div className="min-w-0">
                   <motion.span
                     initial={{ opacity: 0, y: 10 }}
@@ -206,7 +206,7 @@ export default function App() {
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-display mt-5 text-[clamp(30px,5.6vw,54px)] leading-[1.18] text-white"
+                    className="font-display mt-6 text-[clamp(30px,4.4vw,50px)] leading-[1.16] tracking-tight text-white"
                   >
                     {t('hero.title1')}
                     <br />
@@ -217,7 +217,7 @@ export default function App() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.32 }}
-                    className="mt-5 max-w-xl text-[13.5px] leading-[1.9] text-white/50"
+                    className="mt-6 max-w-xl text-[14px] leading-[2] text-white/50"
                   >
                     {t('hero.sub')}
                   </motion.p>
