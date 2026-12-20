@@ -9,8 +9,13 @@ interface Props {
   onDone: () => void
 }
 
-const DOTS = [0, 1, 2, 3, 4]
-const BREAK = 2
+const LINES = [
+  'y = (3x² + 1)⁵',
+  'dy/du = 5u⁴',
+  'dy/dx = 5u⁴ · 6x',
+]
+
+const EASE = [0.22, 1, 0.36, 1] as const
 
 export default function Intro({ open, lang, t, onDone }: Props) {
   const reduced = useReducedMotion()
@@ -18,8 +23,7 @@ export default function Intro({ open, lang, t, onDone }: Props) {
 
   useEffect(() => {
     if (!open) return
-    const delay = reduced ? 1600 : 7200
-    timer.current = window.setTimeout(onDone, delay)
+    timer.current = window.setTimeout(onDone, reduced ? 2000 : 9200)
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
     }
@@ -31,188 +35,186 @@ export default function Intro({ open, lang, t, onDone }: Props) {
         <motion.div
           key="intro"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: 'blur(10px)', scale: 1.03 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, filter: 'blur(12px)', scale: 1.04 }}
+          transition={{ duration: 0.85, ease: EASE }}
           onClick={onDone}
-          className="fixed inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#04060b] px-6"
+          className="fixed inset-0 z-[70] flex cursor-pointer items-center justify-center overflow-hidden bg-[#05060a] px-5"
         >
-          {/* cinematic light + vignette */}
+          <motion.div
+            aria-hidden
+            initial={{ scale: 1.06 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 9, ease: 'linear' }}
+            className="pointer-events-none absolute inset-0"
+          />
+          {/* desk lamp light */}
           <motion.div
             aria-hidden
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 2.6 }}
+            transition={{ duration: 1.6, ease: 'easeOut' }}
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(58% 48% at 50% 42%, rgba(232,181,102,0.13), transparent 72%), radial-gradient(42% 42% at 76% 78%, rgba(88,120,255,0.12), transparent 72%)',
+                'radial-gradient(90% 70% at 18% -12%, rgba(255,206,140,0.20), transparent 62%), radial-gradient(70% 60% at 88% 108%, rgba(70,96,180,0.16), transparent 66%)',
             }}
           />
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
-            style={{ background: 'radial-gradient(120% 90% at 50% 50%, transparent 42%, rgba(0,0,0,0.85) 100%)' }}
+            style={{ background: 'radial-gradient(130% 100% at 50% 50%, transparent 34%, rgba(0,0,0,0.9) 100%)' }}
           />
-          {/* frame corners */}
-          {[
-            'top-5 start-5 border-t border-s',
-            'top-5 end-5 border-t border-e',
-            'bottom-5 start-5 border-b border-s',
-            'bottom-5 end-5 border-b border-e',
-          ].map((cls) => (
-            <motion.span
-              key={cls}
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.35 }}
-              transition={{ delay: 0.4, duration: 1.4 }}
-              className={`pointer-events-none absolute h-6 w-6 border-white/40 ${cls}`}
-            />
-          ))}
 
           <button
             onClick={(e) => {
               e.stopPropagation()
               onDone()
             }}
-            className="focus-ring absolute end-5 top-5 flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[11px] text-white/55 transition hover:border-white/30 hover:text-white"
+            className="focus-ring absolute end-5 top-5 z-20 flex items-center gap-1.5 rounded-full border border-white/12 bg-black/30 px-3.5 py-1.5 text-[11px] text-white/55 backdrop-blur transition hover:border-white/30 hover:text-white"
           >
             {t('intro.skip')}
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
 
+          {/* the desk sheet */}
+          <div className="relative flex w-full flex-col items-center pb-[26vh] pt-[6vh]">
           <motion.div
-            initial={{ scale: reduced ? 1 : 1.07, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex w-full max-w-3xl flex-col items-center"
+            initial={{ y: reduced ? 0 : 520, rotate: reduced ? -1.2 : 7, opacity: 0, scale: 1 }}
+            animate={{ y: 0, rotate: -1.2, opacity: 1 }}
+            transition={{ duration: reduced ? 0.4 : 1.5, ease: EASE }}
+            className="paper relative z-10 w-[min(96vw,820px)] px-6 py-8 sm:px-12 sm:py-11"
+            style={{ boxShadow: '0 60px 120px -40px rgba(0,0,0,0.95), 0 2px 0 rgba(255,255,255,0.6) inset' }}
           >
-            {/* the line that breaks */}
-            <div className="relative mb-14 flex w-full items-center" dir="ltr">
-              {DOTS.map((i) => {
-                const isBreak = i === BREAK
-                return (
-                  <div key={i} className="flex flex-1 items-center last:flex-none">
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: 0.35 + i * 0.12, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative"
+            {/* ruled paper is the .paper background; content sits on it */}
+            <div className="mb-5 flex items-center justify-between">
+              <span className="mono text-[8.5px] uppercase tracking-[0.24em] text-[#9a7b4d]">calculus · q3</span>
+              <motion.span
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.4, duration: 0.6 }}
+                className="mono text-[8.5px] tracking-[0.18em] text-[#b4402f]"
+              >
+                {lang === 'ar' ? 'مسودة الطالب' : "student's draft"}
+              </motion.span>
+            </div>
+
+            <div className="space-y-1.5">
+              {LINES.map((line, i) => (
+                <motion.div
+                  key={line}
+                  initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0.2 }}
+                  animate={{ clipPath: 'inset(0 0% 0 0)', opacity: 1 }}
+                  transition={{ delay: reduced ? 0.2 : 1.5 + i * 0.42, duration: reduced ? 0.3 : 0.62, ease: 'easeOut' }}
+                  className="mono relative text-[clamp(13px,2.4vw,19px)] leading-[30px] text-[#2a2118]"
+                  dir="ltr"
+                  style={{ textAlign: 'left' }}
+                >
+                  <span className="relative inline-block px-2.5">
+                  {line}
+                  {i === 2 && (
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 300 40"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
                     >
-                      <motion.span
-                        animate={
-                          isBreak
-                            ? { backgroundColor: '#f97362', boxShadow: '0 0 26px 3px rgba(249,115,98,0.55)' }
-                            : {}
-                        }
-                        transition={{ delay: 1.35, duration: 0.6 }}
-                        className="block h-2.5 w-2.5 rounded-full bg-[#e8b566]"
+                      <motion.ellipse
+                        cx="150"
+                        cy="20"
+                        rx="145"
+                        ry="17"
+                        fill="none"
+                        stroke="#b4402f"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0, opacity: 0 } as any}
+                        animate={{ pathLength: 1, opacity: 0.8 } as any}
+                        transition={{ delay: reduced ? 0.4 : 3.05, duration: reduced ? 0.3 : 0.85, ease: 'easeInOut' }}
                       />
-                      {isBreak && (
-                        <>
-                          <motion.span
-                            initial={{ scale: 0.4, opacity: 0 }}
-                            animate={{ scale: [0.4, 2.8], opacity: [0, 0.45, 0] }}
-                            transition={{ delay: 1.45, duration: 1.7, repeat: 2, repeatDelay: 0.5 }}
-                            className="absolute inset-0 -m-3 rounded-full border border-[#f97362]"
-                          />
-                          <motion.span
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 1.65, duration: 0.55 }}
-                            className="mono absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] tracking-[0.24em] text-[#f97362]"
-                          >
-                            STEP 03 ?
-                          </motion.span>
-                        </>
-                      )}
-                    </motion.div>
-                    {i < DOTS.length - 1 && (
-                      <motion.div
-                        initial={{ scaleX: 0, opacity: 0 }}
-                        animate={{
-                          scaleX: 1,
-                          opacity: i === BREAK - 1 || i === BREAK ? 0.2 : 0.5,
-                        }}
-                        transition={{
-                          delay: 0.28 + i * 0.12,
-                          duration: 0.55,
-                          ease: [0.22, 1, 0.36, 1],
-                          opacity: { delay: i === BREAK - 1 || i === BREAK ? 1.5 : 0.3, duration: 0.6 },
-                        }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="mx-2 h-px flex-1 bg-gradient-to-r from-[#e8b566]/70 to-[#e8b566]/20"
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-
-            <div className="text-center">
-              <motion.p
-                initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ delay: 1.85, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-[clamp(25px,5vw,44px)] leading-[1.3] text-white/85"
-              >
-                {t('intro.line1')}
-              </motion.p>
-              <motion.p
-                initial={{ opacity: 0, y: 22, filter: 'blur(12px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ delay: 2.25, duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display mt-2 bg-gradient-to-r from-white via-[#ffe6bf] to-[#d9a259] bg-clip-text text-[clamp(29px,6.2vw,58px)] leading-[1.18] text-transparent"
-              >
-                {t('intro.line2')}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 2.95, duration: 0.8 }}
-                className="mt-11 flex flex-col items-center gap-5"
-              >
-                <div className="flex items-baseline gap-3">
-                  <span className="font-display text-[19px] text-white/85">{t('app.name')}</span>
-                  <span className="text-[10px] uppercase tracking-[0.26em] text-white/30" dir="ltr">
-                    {lang === 'ar' ? 'Where Did I Get Lost?' : 'فين توهت؟'}
+                    </svg>
+                  )}
+                  {i === 2 && (
+                    <motion.span
+                      aria-hidden
+                      initial={{ opacity: 0, scale: 0.4 }}
+                      animate={{ opacity: 0.9, scale: 1 }}
+                      transition={{ delay: reduced ? 0.4 : 3.0, duration: 0.5, ease: EASE }}
+                      className="absolute -end-2 top-1 h-2.5 w-2.5 rounded-full bg-[#b4402f]"
+                    />
+                  )}
                   </span>
-                </div>
-
-                <motion.button
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 3.2, duration: 0.6 }}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onDone()
-                  }}
-                  className="focus-ring btn-gold rounded-full px-8 py-3 text-[13.5px] font-semibold"
-                >
-                  {t('intro.enter')}
-                </motion.button>
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 3.7, duration: 0.9 }}
-                  className="text-[10.5px] text-white/25"
-                >
-                  {t('intro.hint')}
-                </motion.span>
-              </motion.div>
+                </motion.div>
+              ))}
             </div>
+
+            {/* margin note that slides in */}
+            <motion.div
+              initial={{ opacity: 0, x: lang === 'ar' ? 40 : -40, rotate: lang === 'ar' ? 6 : -6 }}
+              animate={{ opacity: 1, x: 0, rotate: lang === 'ar' ? -2.4 : 2.4 }}
+              transition={{ delay: reduced ? 0.5 : 3.5, duration: 0.8, ease: EASE }}
+              className="absolute -bottom-12 z-20 w-[200px] rounded-[4px] border border-[#c9b18a] bg-[#fbf6e8] p-3 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] sm:w-[240px]"
+              style={{ insetInlineStart: '-22px' }}
+            >
+              <p className="hand text-[14px] leading-[1.6] text-[#8c2f2f]">
+                {lang === 'ar' ? 'هنا بالظبط وقفت — والباقي كان هيطلع لوحده.' : 'This is exactly where you stopped.'}
+              </p>
+            </motion.div>
           </motion.div>
+          </div>
+
+          {/* title rises out of the page */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[46vh] bg-gradient-to-t from-[#05060a] via-[#05060a]/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-[7%] flex flex-col items-center">
+            <motion.h1
+              initial={{ opacity: 0, y: 26, filter: 'blur(10px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ delay: reduced ? 0.6 : 4.5, duration: 1.0, ease: EASE }}
+              className="font-display text-center text-[clamp(30px,7vw,64px)] leading-[1.15] text-white"
+              style={{ textShadow: '0 10px 40px rgba(0,0,0,0.9)' }}
+            >
+              {t('app.name')}
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: reduced ? 0.8 : 4.9, duration: 0.8 }}
+              className="mt-2 text-[10px] uppercase tracking-[0.3em] text-white/40"
+              dir="ltr"
+            >
+              {lang === 'ar' ? 'Where Did I Get Lost?' : 'فين توهت؟'}
+            </motion.p>
+
+            <motion.button
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: reduced ? 1.0 : 5.5, duration: 0.7 }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onDone()
+              }}
+              className="focus-ring btn-gold pointer-events-auto mt-6 rounded-full px-8 py-3 text-[13px] font-semibold"
+            >
+              {t('intro.enter')}
+            </motion.button>
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: reduced ? 1.2 : 6.0, duration: 0.8 }}
+              className="mt-3 text-[10px] text-white/25"
+            >
+              {t('intro.hint')}
+            </motion.span>
+          </div>
 
           <motion.div
             aria-hidden
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: reduced ? 1.4 : 6.8, ease: 'linear' }}
+            transition={{ duration: reduced ? 2 : 9.0, ease: 'linear' }}
             style={{ transformOrigin: lang === 'ar' ? 'right center' : 'left center' }}
-            className="absolute bottom-0 start-0 h-[2px] w-full bg-gradient-to-r from-transparent via-[#e8b566]/50 to-transparent"
+            className="absolute bottom-0 start-0 h-[2px] w-full bg-gradient-to-r from-transparent via-[#e8b566]/40 to-transparent"
           />
         </motion.div>
       )}
